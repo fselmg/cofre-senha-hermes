@@ -198,6 +198,7 @@ def test_login_rejects_bad_credentials(client) -> None:
 def test_authenticated_user_can_create_and_list_without_password_disclosure(client) -> None:
     assert login(client).status_code == 200
     page = client.get("/equipment/new")
+    assert b'name="client"' in page.data
     token = csrf_from(page)
     response = client.post(
         "/equipment/new",
@@ -207,6 +208,7 @@ def test_authenticated_user_can_create_and_list_without_password_disclosure(clie
             "ssh_port": "22",
             "username": "admin",
             "brand": "Cisco",
+            "client": "Cliente Web",
             "password": "web-secret-value",
             "csrf_token": token,
         },
@@ -216,6 +218,29 @@ def test_authenticated_user_can_create_and_list_without_password_disclosure(clie
     assert b"SW-CORE-01" in response.data
     assert b"192.0.2.10" in response.data
     assert b"admin" in response.data
+    assert b"Cliente Web" in response.data
+    assert b"web-secret-value" not in response.data
+
+
+def test_ssh_form_rejects_missing_client(client) -> None:
+    assert login(client).status_code == 200
+    page = client.get("/equipment/new")
+    response = client.post(
+        "/equipment/new",
+        data={
+            "name": "SW-WITHOUT-CLIENT",
+            "ip": "192.0.2.20",
+            "ssh_port": "22",
+            "username": "admin",
+            "brand": "Cisco",
+            "password": "web-secret-value",
+            "csrf_token": csrf_from(page),
+        },
+    )
+
+    assert response.status_code == 200
+    assert b"Cliente \xc3\xa9 obrigat\xc3\xb3rio" in response.data
+    assert client.application.extensions["equipment_registry"].list_equipment() == []
     assert b"web-secret-value" not in response.data
 
 
@@ -233,6 +258,7 @@ def test_authenticated_user_can_create_equipment_with_ddns(client) -> None:
             "ssh_port": "2222",
             "username": "admin",
             "brand": "pfSense",
+            "client": "Cliente DDNS",
             "password": "web-secret-value",
             "csrf_token": token,
         },
@@ -256,6 +282,7 @@ def test_authenticated_user_can_register_a_loopback_ssh_relay(client) -> None:
             "ssh_port": "22",
             "username": "root",
             "brand": "Proxmox",
+            "client": "Cliente Relay",
             "relay_host": "127.0.0.1",
             "relay_port": "22211",
             "password": "web-secret-value",
@@ -284,6 +311,7 @@ def test_authenticated_user_can_enable_sftp_with_explicit_root(client) -> None:
             "ssh_port": "2222",
             "username": "admin",
             "brand": "SFTP",
+            "client": "Cliente SFTP",
             "sftp_root": "/",
             "password": "web-secret-value",
             "csrf_token": token,
@@ -332,6 +360,7 @@ def test_delete_requires_a_confirmation_page_and_exact_name(client) -> None:
             "ssh_port": "22",
             "username": "admin",
             "brand": "Cisco",
+            "client": "Cliente Exclusao",
             "password": "secret-value",
             "csrf_token": token,
         },

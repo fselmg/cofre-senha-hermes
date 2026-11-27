@@ -31,6 +31,13 @@ Quem obtiver acesso ao sistema operacional com permissão para ler simultaneamen
 - O estado de rede é declarativo, não uma garantia de isolamento. Nenhuma operação
   no hipervisor é efetuada e o host pai não se torna um alvo autorizado implicitamente.
 
+## Identificação de cliente em equipamentos SSH
+
+- O campo `client` identifica o responsável pelo equipamento em operações multi-cliente.
+- Novos cadastros e edições pela interface exigem cliente; registros SSH legados recebem
+  a coluna por migração idempotente e permanecem sem valor até serem revisados.
+- Cliente é metadado operacional, não credencial, e aparece na listagem administrativa.
+
 ## Relay SSH local
 
 - Um equipamento pode usar opcionalmente um relay SSH somente em `127.0.0.1` ou `::1`.

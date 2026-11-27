@@ -261,6 +261,9 @@ def create_app(test_config: dict[str, Any] | None = None) -> Flask:
 
     def _form_input(*, require_password: bool) -> EquipmentInput:
         access_type = request.form.get("access_type", "ssh")
+        client = request.form.get("client", "").strip()
+        if access_type == "ssh" and not client:
+            raise ValidationError("Cliente é obrigatório para equipamentos SSH.")
         password = request.form.get("password", "")
         if (not require_password or access_type == "offline") and not password:
             password = None
@@ -277,7 +280,7 @@ def create_app(test_config: dict[str, Any] | None = None) -> Flask:
             relay_port=int(relay_port_value) if relay_port_value else None,
             sftp_root=request.form.get("sftp_root", "").strip() or None,
             access_type=access_type,
-            client=request.form.get("client"),
+            client=client,
             parent_host=request.form.get("parent_host"),
             console_type=request.form.get("console_type"),
             network_state=request.form.get("network_state"),

@@ -141,6 +141,7 @@ class Registry:
                     ip TEXT NOT NULL,
                     ssh_port INTEGER NOT NULL CHECK (ssh_port BETWEEN 1 AND 65535),
                     brand TEXT NOT NULL,
+                    client TEXT,
                     username TEXT NOT NULL DEFAULT 'root',
                     relay_host TEXT,
                     relay_port INTEGER,
@@ -191,6 +192,8 @@ class Registry:
                 connection.execute("ALTER TABLE equipment ADD COLUMN relay_port INTEGER")
             if "sftp_root" not in columns:
                 connection.execute("ALTER TABLE equipment ADD COLUMN sftp_root TEXT")
+            if "client" not in columns:
+                connection.execute("ALTER TABLE equipment ADD COLUMN client TEXT")
             duplicate = connection.execute(
                 """SELECT name FROM equipment
                 GROUP BY name COLLATE NOCASE HAVING COUNT(*) > 1 LIMIT 1"""
@@ -254,15 +257,16 @@ class Registry:
             with self._connect() as connection:
                 connection.execute(
                     """INSERT INTO equipment
-                    (id, name, ip, ssh_port, brand, username, relay_host, relay_port, sftp_root,
+                    (id, name, ip, ssh_port, brand, client, username, relay_host, relay_port, sftp_root,
                      password_ciphertext, created_at, updated_at)
-                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
                     (
                         equipment_id,
                         clean.name,
                         clean.ip,
                         clean.ssh_port,
                         clean.brand,
+                        clean.client,
                         clean.username,
                         clean.relay_host,
                         clean.relay_port,
@@ -280,7 +284,7 @@ class Registry:
     def list_equipment(self) -> list[Equipment]:
         with self._connect() as connection:
             rows = connection.execute(
-                """SELECT id, name, ip, ssh_port, brand, username, relay_host, relay_port, sftp_root,
+                """SELECT id, name, ip, ssh_port, brand, client, username, relay_host, relay_port, sftp_root,
                 created_at, updated_at
                 FROM equipment ORDER BY name COLLATE NOCASE"""
             ).fetchall()
@@ -344,7 +348,7 @@ class Registry:
             if offline_row is not None:
                 return self._row_to_offline(offline_row)
             row = connection.execute(
-                """SELECT id, name, ip, ssh_port, brand, username, relay_host, relay_port, sftp_root,
+                """SELECT id, name, ip, ssh_port, brand, client, username, relay_host, relay_port, sftp_root,
                 created_at, updated_at
                 FROM equipment WHERE id = ?""",
                 (equipment_id,),
@@ -356,7 +360,7 @@ class Registry:
     def resolve(self, target: str) -> Equipment:
         with self._connect() as connection:
             rows = connection.execute(
-                """SELECT id, name, ip, ssh_port, brand, username, relay_host, relay_port, sftp_root,
+                """SELECT id, name, ip, ssh_port, brand, client, username, relay_host, relay_port, sftp_root,
                 created_at, updated_at
                 FROM equipment WHERE id = ? OR name = ? COLLATE NOCASE""",
                 (target, target),
@@ -411,13 +415,14 @@ class Registry:
                 if clean.password is None:
                     cursor = connection.execute(
                         """UPDATE equipment SET name = ?, ip = ?, ssh_port = ?, brand = ?,
-                        username = ?, relay_host = ?, relay_port = ?, sftp_root = ?,
+                        client = ?, username = ?, relay_host = ?, relay_port = ?, sftp_root = ?,
                         updated_at = ? WHERE id = ?""",
                         (
                             clean.name,
                             clean.ip,
                             clean.ssh_port,
                             clean.brand,
+                            clean.client,
                             clean.username,
                             clean.relay_host,
                             clean.relay_port,
@@ -429,13 +434,14 @@ class Registry:
                 else:
                     cursor = connection.execute(
                         """UPDATE equipment SET name = ?, ip = ?, ssh_port = ?, brand = ?,
-                        username = ?, relay_host = ?, relay_port = ?, password_ciphertext = ?,
+                        client = ?, username = ?, relay_host = ?, relay_port = ?, password_ciphertext = ?,
                         sftp_root = ?, updated_at = ? WHERE id = ?""",
                         (
                             clean.name,
                             clean.ip,
                             clean.ssh_port,
                             clean.brand,
+                            clean.client,
                             clean.username,
                             clean.relay_host,
                             clean.relay_port,
@@ -558,6 +564,13 @@ class Registry:
             raise ValidationError("Nome é obrigatório e deve ter até 100 caracteres.")
         if not brand or len(brand) > 100:
             raise ValidationError("Marca é obrigatória e deve ter até 100 caracteres.")
+        client = item.client.strip() if isinstance(item.client, str) else None
+        if client is not None and (
+            not client
+            or len(client) > 100
+            or any(ord(character) < 32 or ord(character) == 127 for character in client)
+        ):
+            raise ValidationError("Cliente deve ter até 100 caracteres sem controles.")
         if not username or len(username) > 64:
             raise ValidationError("Usuário SSH é obrigatório e deve ter até 64 caracteres.")
         if any(character.isspace() or ord(character) < 33 for character in username):
@@ -580,15 +593,16 @@ class Registry:
                 raise ValidationError("A porta do relay SSH deve estar entre 1 e 65535.")
         sftp_root = Registry._validate_sftp_root(item.sftp_root)
         return EquipmentInput(
-            name,
-            endpoint,
-            item.ssh_port,
-            item.password,
-            brand,
-            username,
-            relay_host,
-            relay_port,
-            sftp_root,
+            name=name,
+            ip=endpoint,
+            ssh_port=item.ssh_port,
+            password=item.password,
+            brand=brand,
+            username=username,
+            relay_host=relay_host,
+            relay_port=relay_port,
+            sftp_root=sftp_root,
+            client=client,
         )
 
     @staticmethod
@@ -634,6 +648,7 @@ class Registry:
             ip=row["ip"],
             ssh_port=row["ssh_port"],
             brand=row["brand"],
+            client=row["client"],
             username=row["username"],
             created_at=row["created_at"],
             updated_at=row["updated_at"],

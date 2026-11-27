@@ -24,6 +24,8 @@
         <td><strong>{{ item.name }}</strong>{% if item.access_type == 'offline' %}
           <div><span class="badge">Console local / offline</span> <span class="badge">Rede desconectada</span></div>
           <div>Cliente: {{ item.client }} · Host pai: {{ item.parent_host }} · Console: {{ item.console_type }}</div>
+        {% elif item.client %}
+          <div>Cliente: {{ item.client }}</div>
         {% endif %}</td>
         <td><code>{{ item.ip or "—" }}</code></td>
         <td><code>{{ item.username or "—" }}</code></td>

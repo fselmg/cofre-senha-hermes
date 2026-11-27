@@ -149,6 +149,10 @@ monitoramento. A tabela offline não tem colunas de endpoint ou credencial. A mi
 é idempotente; não exclua tabelas para voltar a uma versão anterior (versões antigas
 não exibem os registros offline).
 
+A inicialização também adiciona de forma idempotente a coluna opcional `client` aos
+cadastros SSH legados. A interface exige Cliente em novos cadastros e em toda edição;
+os registros antigos continuam visíveis e devem ser revisados individualmente.
+
 Antes da ativação, o operador deve providenciar o backup consistente descrito acima.
 Se a aplicação roda a partir do código-fonte/instalação editável, precisa reiniciar o
 processo web para carregar o novo backend. **O instalador padrão usa uma cópia do

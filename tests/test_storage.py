@@ -41,6 +41,7 @@ def test_create_encrypts_password_and_list_never_returns_it(tmp_path: Path) -> N
             password="senha-de-teste",
             brand="Cisco",
             username="admin",
+            client="Cliente Teste",
         )
     )
 
@@ -48,6 +49,7 @@ def test_create_encrypts_password_and_list_never_returns_it(tmp_path: Path) -> N
     assert rows == [equipment]
     assert not hasattr(equipment, "password")
     assert equipment.username == "admin"
+    assert equipment.client == "Cliente Teste"
 
     with sqlite3.connect(tmp_path / "equipment.db") as connection:
         stored = connection.execute(
@@ -237,6 +239,7 @@ def test_existing_database_is_migrated_with_default_ssh_username(tmp_path: Path)
         columns = {row[1] for row in connection.execute("PRAGMA table_info(equipment)")}
     assert "username" in columns
     assert "sftp_root" in columns
+    assert "client" in columns
     registry.create(EquipmentInput("R1", "192.0.2.1", 22, "test", "Cisco"))
     with pytest.raises(ValidationError, match="Já existe"):
         registry.create(EquipmentInput("r1", "192.0.2.2", 22, "test", "Cisco"))

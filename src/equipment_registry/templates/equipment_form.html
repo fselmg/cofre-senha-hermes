@@ -36,6 +36,9 @@
       <span class="hint">Registro declarativo, não verifica nem desconecta a interface da VM.</span>
     </label>
     {% else %}
+    <label class="full">Cliente
+      <input name="client" maxlength="100" value="{{ request.form.get('client', item.client if item and item.client else '') }}" placeholder="Ex.: Mercado Central" required>
+    </label>
     <label>Endereço IP ou DDNS/FQDN
       <input name="ip" value="{{ item.ip if item else request.form.get('ip', '') }}" placeholder="192.0.2.10 ou vll.dyndns.info" required>
       <span class="hint">Informe apenas o endereço, sem protocolo ou porta. Hostnames DDNS são normalizados para minúsculas.</span>
