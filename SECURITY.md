@@ -62,6 +62,15 @@ HTTP não deve ser exposto à Internet. O uso sem TLS deve ficar restrito a uma 
 - `encryption.key`, `session.key`, `auth.json`, `known_hosts`
 - `.env`, backups e logs com dados sensíveis
 
+## Dados operacionais reais
+
+- Documentação, issues e exemplos públicos devem usar clientes fictícios e endereços
+  reservados, como `Cliente Exemplo`, `192.0.2.10` e `example.test`.
+- Não publique nomes reais de clientes, endereços internos, usuários operacionais,
+  fingerprints de produção ou caminhos reais de backups.
+- Relatórios operacionais com inventário real devem permanecer fora do repositório e
+  seguir a política interna de retenção e acesso da organização.
+
 ## Relato de vulnerabilidades
 
 Não abra uma issue pública contendo detalhes exploráveis ou credenciais. Contate o mantenedor de forma privada pelo perfil do repositório e remova qualquer segredo antes de anexar evidências.

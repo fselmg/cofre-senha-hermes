@@ -4,12 +4,18 @@ Inventário local de equipamentos para o Hermes Agent, com interface web, SQLite
 
 ## O que acompanha o repositório
 
-- Cadastro de nome, IP, porta, usuário SSH, marca e senha.
+- Cadastro de nome, Cliente, IP, porta, usuário SSH, marca e senha.
 - AES-256-GCM com chave separada do banco.
 - Login administrativo com hash `scrypt`, CSRF, rate limit e cabeçalhos de segurança.
 - Conector SSH com TOFU: registro automático no primeiro acesso e bloqueio de mudanças posteriores.
 - Skill `equipment-registry-ops` e política obrigatória para o `SOUL.md`.
 - Instalador idempotente para Linux e testes automatizados.
+
+## Documentação da versão
+
+- [`CHANGELOG.md`](CHANGELOG.md) — histórico das versões e alterações relevantes.
+- [`docs/UPGRADING-1.3.1.md`](docs/UPGRADING-1.3.1.md) — migração, validação e rollback do campo Cliente para equipamentos SSH.
+- [`SECURITY.md`](SECURITY.md) — modelo de proteção, limites e arquivos que nunca devem ser publicados.
 
 ## Instalação pelo Hermes
 
@@ -95,6 +101,11 @@ Listar metadados, sem senha:
 ```bash
 equipment-registry list
 ```
+
+Em ambientes multi-cliente, o campo `client` é obrigatório em novos cadastros e em
+toda edição de equipamento SSH. Registros legados permanecem visíveis após a migração,
+mas devem ser revisados individualmente por um operador; não deduza o cliente apenas
+pelo nome, IP, histórico de chat ou memória.
 
 Executar uma consulta pelo conector interno. No primeiro uso, a chave SSH apresentada é registrada automaticamente; nos acessos seguintes, qualquer mudança é recusada:
 
